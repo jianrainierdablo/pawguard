@@ -19,7 +19,7 @@ define('PET_TYPES', ['Dog', 'Cat', 'Bird', 'Rabbit', 'Other']);
 
 // Email (Gmail SMTP) settings for sending OTP codes
 define('SMTP_HOST', 'smtp.gmail.com');
-define('SMTP_USER', 'jianpro143@gmail.com');
-define('SMTP_PASS', 'elvzwyioedlijxwv'); // app password nako
+define('SMTP_USER', 'your_email@gmail.com');
+define('SMTP_PASS', 'your_app_password'); // app password nako
 define('SMTP_PORT', 587);
 define('MAIL_FROM_NAME', 'PAWGUARD');

@@ -163,7 +163,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `first_name`, `last_name`, `username`, `email`, `phone`, `password_hash`, `role`, `is_verified`, `failed_attempts`, `locked_until`, `consent_at`, `created_at`) VALUES
-(15, 'Jian', 'Rainier', 'jianrainier', 'jianpogi471@gmail.com', '09124879106', '$2y$10$VuLhJamEK8y78wyoEUyTFum9FofC9GYT1j9DYF5YipycEoIWjFgEe', 'admin', 1, 0, NULL, '2026-11-25 10:02:42', '2026-11-25 10:02:42');
+(15, 'Jian', 'Rainier', 'jianrainier', 'admin@example.com', '09000000000', '$2y$10$VuLhJamEK8y78wyoEUyTFum9FofC9GYT1j9DYF5YipycEoIWjFgEe', 'admin', 1, 0, NULL, '2026-11-25 10:02:42', '2026-11-25 10:02:42');
 
 -- --------------------------------------------------------
 
