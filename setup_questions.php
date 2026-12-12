@@ -48,6 +48,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$already) {
 $pageTitle = 'Security Questions';
 require 'includes/header.php';
 ?>
+<style>
+  /* small gap between the question dropdown and its answer box */
+  .field select[name^="sq"] { display:block; margin-bottom:10px; }
+  /* questions already picked in another dropdown are grayed out */
+  .field select[name^="sq"] option:disabled { color:#9ca3af; }
+</style>
 <section class="card narrow fade-up">
   <h2>Security questions</h2>
 
@@ -65,21 +71,44 @@ require 'includes/header.php';
       ?>
         <div class="field">
           <label for="sq<?= $n ?>">Question <?= $n + 1 ?> <span class="req">*</span></label>
-          <select name="sq[]" id="sq<?= $n ?>" class="<?= isset($errors['sq']) ? 'invalid' : '' ?>">
-            <option value="">-- Choose a question --</option>
+          <select name="sq[<?= $n ?>]" id="sq<?= $n ?>" class="<?= isset($errors['sq']) ? 'invalid' : '' ?>">
+            <option value="" disabled hidden <?= (string)$selected === '' ? 'selected' : '' ?>>Select a security question</option>
             <?php foreach ($questions as $q): ?>
               <option value="<?= (int)$q['id'] ?>" <?= (string)$selected === (string)$q['id'] ? 'selected' : '' ?>>
                 <?= e($q['question']) ?>
               </option>
             <?php endforeach; ?>
           </select>
-          <input type="text" name="sa[]" value="<?= e($answer) ?>" placeholder="Your answer"
+          <input type="text" name="sa[<?= $n ?>]" value="<?= e($answer) ?>" placeholder="Enter your answer"
                  autocomplete="off" maxlength="100" class="<?= isset($errors['sq']) ? 'invalid' : '' ?>">
         </div>
       <?php endfor; ?>
       <?= field_error($errors, 'sq') ?>
       <button type="submit" class="btn btn-block">Save</button>
     </form>
+    <script>
+    // Security questions: a question picked in one dropdown is grayed out (disabled) in the other two.
+    (function () {
+      var selects = document.querySelectorAll('select[name^="sq"]');
+      if (!selects.length) return;
+
+      function refresh() {
+        var chosen = [];
+        selects.forEach(function (s) { if (s.value) chosen.push(s.value); });
+
+        selects.forEach(function (s) {
+          Array.prototype.forEach.call(s.options, function (o) {
+            if (!o.value) return;                       // skip the "Select a security question" line
+            // disabled only if another dropdown already uses it (never its own choice)
+            o.disabled = (o.value !== s.value) && chosen.indexOf(o.value) !== -1;
+          });
+        });
+      }
+
+      selects.forEach(function (s) { s.addEventListener('change', refresh); });
+      refresh();
+    })();
+    </script>
   <?php endif; ?>
 </section>
 <?php require 'includes/footer.php'; ?>

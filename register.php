@@ -119,6 +119,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'Register';
 require 'includes/header.php';
 ?>
+<style>
+  /* small gap between the question dropdown and its answer box */
+  .field select[name^="sq"] { display:block; margin-bottom:10px; }
+  /* questions already picked in another dropdown are grayed out */
+  .field select[name^="sq"] option:disabled { color:#9ca3af; }
+</style>
 <section class="card narrow fade-up">
   <h2>Create your account</h2>
   <p class="muted">Fields marked <span class="req">*</span> are required.</p>
@@ -128,18 +134,18 @@ require 'includes/header.php';
     <div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
 
     <div class="grid-2">
-      <?= field('First Name', 'first_name', $errors) ?>
-      <?= field('Family Name', 'last_name', $errors) ?>
+      <?= field('First Name', 'first_name', $errors, 'text', true, 'Enter your first name') ?>
+      <?= field('Family Name', 'last_name', $errors, 'text', true, 'Enter your family name') ?>
     </div>
-    <?= field('Username', 'username', $errors) ?>
-    <?= field('Email', 'email', $errors, 'email') ?>
-    <?= field('Phone Number', 'phone', $errors, 'text', true, '09xxxxxxxxx') ?>
+    <?= field('Username', 'username', $errors, 'text', true, 'Enter your username') ?>
+    <?= field('Email', 'email', $errors, 'email', true, 'Enter your email address') ?>
+    <?= field('Phone Number', 'phone', $errors, 'text', true, 'Enter your phone number (09xxxxxxxxx)') ?>
 
-    <?= field('Password', 'password', $errors, 'password') ?>
+    <?= field('Password', 'password', $errors, 'password', true, 'Enter your password') ?>
     <div class="meter"><div id="meter-bar" class="meter-bar"></div></div>
     <p class="hint">Use 8+ characters with a capital letter, a small letter, a number and a special character.</p>
 
-    <?= field('Re-enter Password', 'confirm', $errors, 'password') ?>
+    <?= field('Re-enter Password', 'confirm', $errors, 'password', true, 'Re-enter your password') ?>
 
     <h3 style="margin-top:20px;">Security questions</h3>
     <p class="hint">Pick 3 different questions. You will need them if you forget your password.</p>
@@ -150,15 +156,15 @@ require 'includes/header.php';
     ?>
       <div class="field">
         <label for="sq<?= $n ?>">Question <?= $n + 1 ?> <span class="req">*</span></label>
-        <select name="sq[]" id="sq<?= $n ?>" class="<?= isset($errors['sq']) ? 'invalid' : '' ?>">
-          <option value="">-- Choose a question --</option>
+        <select name="sq[<?= $n ?>]" id="sq<?= $n ?>" class="<?= isset($errors['sq']) ? 'invalid' : '' ?>">
+          <option value="" disabled hidden <?= (string)$selected === '' ? 'selected' : '' ?>>Select a security question</option>
           <?php foreach ($questions as $q): ?>
             <option value="<?= (int)$q['id'] ?>" <?= (string)$selected === (string)$q['id'] ? 'selected' : '' ?>>
               <?= e($q['question']) ?>
             </option>
           <?php endforeach; ?>
         </select>
-        <input type="text" name="sa[]" value="<?= e($answer) ?>" placeholder="Your answer"
+        <input type="text" name="sa[<?= $n ?>]" value="<?= e($answer) ?>" placeholder="Enter your answer"
                autocomplete="off" maxlength="100" class="<?= isset($errors['sq']) ? 'invalid' : '' ?>">
       </div>
     <?php endfor; ?>
@@ -178,4 +184,27 @@ require 'includes/header.php';
     <button type="submit" class="btn btn-block">Register</button>
   </form>
 </section>
+<script>
+// Security questions: a question picked in one dropdown is grayed out (disabled) in the other two.
+(function () {
+  var selects = document.querySelectorAll('select[name^="sq"]');
+  if (!selects.length) return;
+
+  function refresh() {
+    var chosen = [];
+    selects.forEach(function (s) { if (s.value) chosen.push(s.value); });
+
+    selects.forEach(function (s) {
+      Array.prototype.forEach.call(s.options, function (o) {
+        if (!o.value) return;                       // skip the "Select a security question" line
+        // disabled only if another dropdown already uses it (never its own choice)
+        o.disabled = (o.value !== s.value) && chosen.indexOf(o.value) !== -1;
+      });
+    });
+  }
+
+  selects.forEach(function (s) { s.addEventListener('change', refresh); });
+  refresh();
+})();
+</script>
 <?php require 'includes/footer.php'; ?>

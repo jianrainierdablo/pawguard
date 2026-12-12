@@ -11,8 +11,86 @@ function valid_date($text) {
     return $d && $d->format('Y-m-d') === $text;
 }
 
+// "overdue by 3 days" / "due today" / "due in 5 days"
+function due_note($d) {
+    $d = (int)$d;
+    $n = abs($d) . (abs($d) === 1 ? ' day' : ' days');
+    if ($d < 0)   return 'overdue by ' . $n;
+    if ($d === 0) return 'due today';
+    return 'due in ' . $n;
+}
+
+// This owner's vaccines that are overdue or due within $days days.
+// $onlyNew = true skips records we already emailed in the last 7 days.
+function get_due_pets($db, $userId, $days, $onlyNew = false) {
+    $sql = "SELECT id, pet_name, pet_type, vaccine_name, next_due, DATEDIFF(next_due, CURDATE()) AS days_left
+            FROM pets
+            WHERE user_id = ? AND next_due IS NOT NULL AND DATEDIFF(next_due, CURDATE()) <= ?";
+    if ($onlyNew) $sql .= " AND (reminder_sent_on IS NULL OR reminder_sent_on <= DATE_SUB(CURDATE(), INTERVAL 7 DAY))";
+    $sql .= " ORDER BY next_due ASC";
+    $s = $db->prepare($sql);
+    $s->execute([$userId, (int)$days]);
+    return $s->fetchAll();
+}
+
+// Remember that these records were emailed today
+function mark_reminded($db, $userId, $rows) {
+    $u = $db->prepare("UPDATE pets SET reminder_sent_on = CURDATE() WHERE id = ? AND user_id = ?");
+    foreach ($rows as $r) $u->execute([(int)$r['id'], $userId]);
+}
+
+// Emails the owner one list of the vaccines that need attention. Returns true if it was sent.
+function send_pet_reminder_email($db, $userId, $rows) {
+    if (!$rows) return false;
+
+    $q = $db->prepare("SELECT first_name, email FROM users WHERE id = ?");
+    $q->execute([$userId]);
+    $u = $q->fetch();
+    if (!$u) return false;
+
+    $list = '';
+    $alt  = '';
+    foreach ($rows as $r) {
+        $note  = due_note($r['days_left']);
+        $list .= '<li><b>' . e($r['pet_name']) . '</b> (' . e($r['pet_type']) . ') - ' . e($r['vaccine_name'])
+               . ': ' . e($note) . ' (' . e($r['next_due']) . ')</li>';
+        $alt  .= $r['pet_name'] . ' - ' . $r['vaccine_name'] . ': ' . $note . ' (' . $r['next_due'] . ")\n";
+    }
+
+    $inner = '<p>Hi ' . e($u['first_name']) . ',</p>'
+           . '<p>These vaccines need your attention:</p>'
+           . '<ul>' . $list . '</ul>'
+           . '<p>Please visit your vet to keep your pets protected.</p>';
+
+    try {
+        return (bool)send_mail($u['email'], $u['first_name'], 'PawGuard Reminder: vaccines due',
+                               email_layout('Vaccine reminder', $inner),
+                               'Hi ' . $u['first_name'] . ",\n\nThese vaccines need your attention:\n" . $alt . "\nPlease visit your vet to keep your pets protected.");
+    } catch (\Throwable $t) {
+        error_log('Reminder email error: ' . $t->getMessage());
+        return false;
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
+
+    // "Email me my reminders" button: one email with everything overdue or due in the next 30 days
+    if (isset($_POST['send_reminders'])) {
+        // wait 1 minute between emails, so the button cannot be spammed
+        if (time() - ($_SESSION['reminder_manual'] ?? 0) < 60) redirect('dashboard.php?wait=1');
+        $_SESSION['reminder_manual'] = time();
+
+        $rows = get_due_pets($db, $userId, 30);
+        if (!$rows) redirect('dashboard.php?noremind=1');
+
+        if (send_pet_reminder_email($db, $userId, $rows)) {
+            mark_reminded($db, $userId, $rows);
+            log_event('REMINDER_EMAIL_SENT', $_SESSION['username'], $userId, 'manual');
+            redirect('dashboard.php?emailed=1');
+        }
+        redirect('dashboard.php?emailfail=1');
+    }
 
     if (isset($_POST['delete_id'])) {
         // "AND user_id = ?" makes sure you can only delete YOUR OWN records
@@ -53,9 +131,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Automatic reminder: when the owner opens the dashboard, email what is overdue or due within 7 days.
+// A record is emailed only once a week (reminder_sent_on), and we try at most once every 10 minutes.
+$autoMsg = '';
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && time() - ($_SESSION['reminder_try'] ?? 0) > 600) {
+    try {
+        $rows = get_due_pets($db, $userId, 7, true);
+        if ($rows) {
+            $_SESSION['reminder_try'] = time();
+            if (send_pet_reminder_email($db, $userId, $rows)) {
+                mark_reminded($db, $userId, $rows);
+                log_event('REMINDER_EMAIL_SENT', $_SESSION['username'], $userId, 'auto');
+                $autoMsg = 'We emailed you a reminder: ' . count($rows)
+                         . (count($rows) === 1 ? ' vaccine is' : ' vaccines are') . ' overdue or due within 7 days.';
+            }
+        }
+    } catch (\Throwable $t) {
+        error_log('Reminder error: ' . $t->getMessage());   // never breaks the dashboard
+    }
+}
+
 $stmt = $db->prepare("SELECT *, DATEDIFF(next_due, CURDATE()) AS days_left FROM pets WHERE user_id = ? ORDER BY next_due IS NULL, next_due ASC");
 $stmt->execute([$userId]);
 $pets = $stmt->fetchAll();
+
+// Totals for the summary strip
+$counts = ['bad' => 0, 'warn' => 0, 'ok' => 0];
+foreach ($pets as $p) {
+    if ($p['next_due'] === null) continue;
+    if ($p['days_left'] < 0)       $counts['bad']++;
+    elseif ($p['days_left'] <= 30) $counts['warn']++;
+    else                           $counts['ok']++;
+}
 
 $pageTitle = 'My Pets';
 require 'includes/header.php';
@@ -63,13 +170,32 @@ require 'includes/header.php';
 <h2 class="page-title fade-up">Hello, <?= e($_SESSION['first_name']) ?> 👋</h2>
 <?php if (isset($_GET['added'])):   ?><div class="notice">Record saved.</div><?php endif; ?>
 <?php if (isset($_GET['deleted'])): ?><div class="notice">Record deleted.</div><?php endif; ?>
+<?php if ($autoMsg): ?><div class="notice">&#128231; <?= e($autoMsg) ?></div><?php endif; ?>
+<?php if (isset($_GET['emailed'])):   ?><div class="notice">Reminder email sent. Check your inbox. &#128231;</div><?php endif; ?>
+<?php if (isset($_GET['emailfail'])): ?><div class="notice error">We could not send the email. Please try again later.</div><?php endif; ?>
+<?php if (isset($_GET['noremind'])):  ?><div class="notice">Nothing is overdue or due within 30 days, so there is nothing to remind you about. &#127881;</div><?php endif; ?>
+<?php if (isset($_GET['wait'])):      ?><div class="notice error">Please wait a minute before sending another reminder.</div><?php endif; ?>
+
+<?php if ($pets): ?>
+<div class="card fade-up" style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:16px;">
+  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+    <span class="badge bad"><?= (int)$counts['bad'] ?> Overdue</span>
+    <span class="badge warn"><?= (int)$counts['warn'] ?> Due soon</span>
+    <span class="badge ok"><?= (int)$counts['ok'] ?> Up to date</span>
+  </div>
+  <form method="post">
+    <?= csrf_field() ?>
+    <button type="submit" name="send_reminders" value="1" class="btn">&#128231; Email me my reminders</button>
+  </form>
+</div>
+<?php endif; ?>
 
 <div class="dash-layout">
   <section class="card fade-up">
     <h3>Add a vaccine record</h3>
     <form method="post" novalidate>
       <?= csrf_field() ?>
-      <?= field('Pet Name', 'pet_name', $errors) ?>
+      <?= field('Pet Name', 'pet_name', $errors, 'text', true, 'Enter pet name') ?>
 
       <div class="field">
         <label for="pet_type">Pet Type <span class="req">*</span></label>
@@ -82,7 +208,7 @@ require 'includes/header.php';
         <?= field_error($errors, 'pet_type') ?>
       </div>
 
-      <?= field('Vaccine Name', 'vaccine_name', $errors) ?>
+      <?= field('Vaccine Name', 'vaccine_name', $errors, 'text', true, 'Enter vaccine name (example: Anti-rabies)') ?>
       <?= field('Date Given', 'date_given', $errors, 'date') ?>
       <?= field('Next Due Date', 'next_due', $errors, 'date', false) ?>
       <button type="submit" class="btn btn-block">Save record</button>
@@ -108,7 +234,7 @@ require 'includes/header.php';
             <span class="badge <?= $cls ?>"><?= $label ?></span>
           </div>
           <p><strong><?= e($p['vaccine_name']) ?></strong></p>
-          <p class="muted">Given: <?= e($p['date_given']) ?><br>Next due: <?= e($p['next_due'] ?? '—') ?></p>
+          <p class="muted">Given: <?= e($p['date_given']) ?><br>Next due: <?= e($p['next_due'] ?? '—') ?><?= $p['next_due'] !== null ? ' (' . e(due_note($p['days_left'])) . ')' : '' ?></p>
           <form method="post" class="del-form">
             <?= csrf_field() ?>
             <input type="hidden" name="delete_id" value="<?= (int)$p['id'] ?>">

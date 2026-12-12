@@ -13,7 +13,7 @@
         $idleLeft = max(0, IDLE_SECONDS - (time() - $_SESSION['last_active']));
     }
   ?>
-  <!-- Automatic idle log-out: activity resets the countdown, zero = log out -->
+  <!-- Automatic idle log-out: only a mouse click or a tap resets the countdown, zero = log out -->
   <script>
   (function () {
     var idleMs    = <?= (int)IDLE_SECONDS ?> * 1000;
@@ -36,7 +36,7 @@
         .then(function (r) { return r.json(); });
     }
 
-    // User did something: restart the countdown
+    // User clicked: restart the countdown
     function activity() {
       if (checking || Date.now() >= deadline) return;
       deadline = Date.now() + idleMs;
@@ -76,7 +76,8 @@
         .catch(goLogin);
     }
 
-    ['mousemove', 'mousedown', 'click', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+    // Only clicks (and taps on a phone) count as activity. Moving the mouse does NOT.
+    ['mousedown', 'click', 'touchstart'].forEach(function (ev) {
       document.addEventListener(ev, activity, { passive: true, capture: true });
     });
 

@@ -225,8 +225,8 @@ require 'includes/header.php';
 
     <form method="post" id="login-form">
       <?= csrf_field() ?>
-      <?= field('Username', 'username', []) ?>
-      <?= field('Password', 'password', [], 'password') ?>
+      <?= field('Username', 'username', [], 'text', true, 'Enter your username') ?>
+      <?= field('Password', 'password', [], 'password', true, 'Enter your password') ?>
       <div class="field"><?= captcha_widget() ?></div>
       <button type="submit" class="btn btn-block btn-walk" id="login-btn" <?= ($locked || $blocked) ? 'disabled' : '' ?>>Log in</button>
     </form>

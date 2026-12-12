@@ -43,9 +43,9 @@ require 'includes/header.php';
 
   <form method="post" autocomplete="off">
     <?= csrf_field() ?>
-    <?= field('Current password', 'current_password', $errors, 'password') ?>
-    <?= field('New password', 'new_password', $errors, 'password') ?>
-    <?= field('Re-enter new password', 'confirm_password', $errors, 'password') ?>
+    <?= field('Current password', 'current_password', $errors, 'password', true, 'Enter your current password') ?>
+    <?= field('New password', 'new_password', $errors, 'password', true, 'Enter your new password') ?>
+    <?= field('Re-enter new password', 'confirm_password', $errors, 'password', true, 'Re-enter your new password') ?>
     <button type="submit" class="btn btn-block">Update password</button>
   </form>
   <p class="switch"><a href="dashboard.php">← Back to dashboard</a></p>

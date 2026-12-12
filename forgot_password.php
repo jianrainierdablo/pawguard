@@ -141,7 +141,7 @@ require 'includes/header.php';
     <?= csrf_field() ?>
 
     <?php if ($step === 1): ?>
-      <?= field('Username', 'username', []) ?>
+      <?= field('Username', 'username', [], 'text', true, 'Enter your username') ?>
       <div class="field"><?= captcha_widget() ?></div>
 
     <?php elseif ($step === 2):
@@ -152,7 +152,7 @@ require 'includes/header.php';
         foreach ($stmt->fetchAll() as $q): ?>
           <div class="field">
             <label for="sa<?= (int)$q['id'] ?>"><?= e($q['question']) ?> <span class="req">*</span></label>
-            <input type="text" id="sa<?= (int)$q['id'] ?>" name="sa[<?= (int)$q['id'] ?>]" maxlength="100" autocomplete="off">
+            <input type="text" id="sa<?= (int)$q['id'] ?>" name="sa[<?= (int)$q['id'] ?>]" maxlength="100" autocomplete="off" placeholder="Enter your answer">
           </div>
         <?php endforeach; ?>
 
@@ -160,12 +160,12 @@ require 'includes/header.php';
       <div class="field">
         <label for="code">6-digit code <span class="req">*</span></label>
         <input type="text" id="code" name="code" class="code-input" maxlength="6"
-               inputmode="numeric" autocomplete="off" placeholder="••••••">
+               inputmode="numeric" autocomplete="off" placeholder="Enter 6-digit code">
       </div>
 
     <?php elseif ($step === 4): ?>
-      <?= field('New password', 'new_password', [], 'password') ?>
-      <?= field('Re-enter new password', 'confirm_password', [], 'password') ?>
+      <?= field('New password', 'new_password', [], 'password', true, 'Enter your new password') ?>
+      <?= field('Re-enter new password', 'confirm_password', [], 'password', true, 'Re-enter your new password') ?>
       <p class="hint">8+ characters with a capital letter, a small letter, a number and a special character.</p>
     <?php endif; ?>
 

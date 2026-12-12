@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 24, 2026 at 07:25 PM
+-- Generation Time: Nov 25, 2026 at 03:15 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -38,6 +38,29 @@ CREATE TABLE `activity_log` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `activity_log`
+--
+
+INSERT INTO `activity_log` (`id`, `event_type`, `username_typed`, `user_id`, `ip_address`, `user_agent`, `details`, `created_at`) VALUES
+(151, 'OTP_SENT', '', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'login', '2026-11-25 10:03:45'),
+(152, 'LOGIN_SUCCESS', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:04:15'),
+(153, 'ADMIN_VIEWED_DASHBOARD', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:04:15'),
+(154, 'ADMIN_VIEWED_DASHBOARD', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:04:24'),
+(155, 'ADMIN_VIEWED_DASHBOARD', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:04:43'),
+(156, 'ADMIN_VIEWED_DASHBOARD', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:04:49'),
+(157, 'LOGOUT', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:05:04'),
+(158, 'REGISTERED', 'josephdenver', 16, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:07:04'),
+(167, 'LOGIN_FAILED', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:10:45'),
+(168, 'LOGIN_FAILED', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:10:56'),
+(169, 'LOGIN_FAILED', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:11:08'),
+(170, 'LOCKOUT_TIER_1', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:11:08'),
+(171, 'LOCKOUT_EMAIL_SENT', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'tier 1', '2026-11-25 10:11:18'),
+(172, 'OTP_SENT', '', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', 'login', '2026-11-25 10:11:50'),
+(173, 'LOGIN_SUCCESS', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:12:07'),
+(174, 'ADMIN_VIEWED_DASHBOARD', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:12:07'),
+(175, 'LOGOUT', 'jianrainier', 15, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '', '2026-11-25 10:12:25');
+
 -- --------------------------------------------------------
 
 --
@@ -65,6 +88,13 @@ CREATE TABLE `otp_codes` (
   `expires_at` datetime NOT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `otp_codes`
+--
+
+INSERT INTO `otp_codes` (`id`, `user_id`, `code_hash`, `purpose`, `attempts`, `is_used`, `expires_at`, `created_at`) VALUES
+(42, 15, '$2y$10$TVkCdrHy5TRS0foJOSeJ3eOu667elQc4KDXYrUkYHIzJSakyKM0sa', 'login', 0, 1, '2026-11-25 10:16:40', '2026-11-25 10:11:40');
 
 -- --------------------------------------------------------
 
@@ -127,6 +157,13 @@ CREATE TABLE `users` (
   `consent_at` datetime NOT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `first_name`, `last_name`, `username`, `email`, `phone`, `password_hash`, `role`, `is_verified`, `failed_attempts`, `locked_until`, `consent_at`, `created_at`) VALUES
+(15, 'Jian', 'Rainier', 'jianrainier', 'jianpogi471@gmail.com', '09124879106', '$2y$10$VuLhJamEK8y78wyoEUyTFum9FofC9GYT1j9DYF5YipycEoIWjFgEe', 'admin', 1, 0, NULL, '2026-11-25 10:02:42', '2026-11-25 10:02:42');
 
 -- --------------------------------------------------------
 
@@ -203,19 +240,19 @@ ALTER TABLE `user_security_answers`
 -- AUTO_INCREMENT for table `activity_log`
 --
 ALTER TABLE `activity_log`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=145;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=176;
 
 --
 -- AUTO_INCREMENT for table `otp_codes`
 --
 ALTER TABLE `otp_codes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
 
 --
 -- AUTO_INCREMENT for table `pets`
 --
 ALTER TABLE `pets`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `security_questions`
@@ -227,13 +264,13 @@ ALTER TABLE `security_questions`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `user_security_answers`
 --
 ALTER TABLE `user_security_answers`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- Constraints for dumped tables
